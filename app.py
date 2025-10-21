@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, jsonify, send_file, Response, session, g
+from flask_cors import CORS
 from models import db, Expense, Budget, RecurringExpense, User
 from datetime import datetime, timedelta
 from sqlalchemy import extract, func, and_
@@ -11,6 +12,16 @@ import os
 import reports
 
 app = Flask(__name__)
+CORS(app, supports_credentials=True)
+# Babel configuration for internationalization
+from flask import redirect
+
+# Enforce HTTPS in production
+@app.before_request
+def enforce_https_in_production():
+    if not app.debug and not request.is_secure:
+        url = request.url.replace("http://", "https://", 1)
+        return redirect(url, code=301)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///expenses.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
